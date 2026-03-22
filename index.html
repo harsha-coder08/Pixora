@@ -1,0 +1,1755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pixora Studio - All-in-One Image Gallery & Photo Editor</title>
+    <meta name="description" content="Upload, organize, and edit your photos with powerful professional tools. Pixora Studio is your all-in-one image management platform.">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: { 50: '#f0f9ff', 100: '#e0f2fe', 200: '#bae6fd', 300: '#7dd3fc', 400: '#38bdf8', 500: '#0ea5e9', 600: '#0284c7', 700: '#0369a1', 800: '#075985', 900: '#0c4a6e' },
+                        accent: { 400: '#a78bfa', 500: '#8b5cf6', 600: '#7c3aed' }
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+        
+        .glass { background: rgba(255, 255, 255, 0.08); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.15); }
+        .glass-strong { background: rgba(255, 255, 255, 0.12); backdrop-filter: blur(30px); -webkit-backdrop-filter: blur(30px); border: 1px solid rgba(255, 255, 255, 0.2); }
+        .light .glass { background: rgba(255, 255, 255, 0.7); border: 1px solid rgba(0, 0, 0, 0.1); }
+        .light .glass-strong { background: rgba(255, 255, 255, 0.85); border: 1px solid rgba(0, 0, 0, 0.15); }
+        
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.1); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: linear-gradient(135deg, #0ea5e9, #8b5cf6); border-radius: 10px; }
+        
+        .gradient-text { background: linear-gradient(135deg, #0ea5e9 0%, #8b5cf6 50%, #ec4899 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .hero-gradient { background: linear-gradient(135deg, #0ea5e9 0%, #8b5cf6 50%, #ec4899 100%); }
+        .hero-gradient-animated { background: linear-gradient(135deg, #0ea5e9, #8b5cf6, #ec4899, #0ea5e9); background-size: 300% 300%; animation: gradient 8s ease infinite; }
+        
+        @keyframes gradient { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+        @keyframes float { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-20px); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        @keyframes scaleIn { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        @keyframes pulse-ring { 0% { box-shadow: 0 0 0 0 rgba(139, 92, 246, 0.5); } 70% { box-shadow: 0 0 0 20px rgba(139, 92, 246, 0); } 100% { box-shadow: 0 0 0 0 rgba(139, 92, 246, 0); } }
+        @keyframes slideInRight { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        
+        .animate-float { animation: float 6s ease-in-out infinite; }
+        .animate-fadeIn { animation: fadeIn 0.5s ease; }
+        .animate-slideUp { animation: slideUp 0.5s ease; }
+        .animate-scaleIn { animation: scaleIn 0.3s ease; }
+        .btn-pulse { animation: pulse-ring 2s infinite; }
+        
+        .mesh-gradient {
+            background-color: #0a0a1a;
+            background-image: 
+                radial-gradient(at 40% 20%, rgba(14, 165, 233, 0.25) 0px, transparent 50%),
+                radial-gradient(at 80% 0%, rgba(139, 92, 246, 0.25) 0px, transparent 50%),
+                radial-gradient(at 0% 50%, rgba(236, 72, 153, 0.15) 0px, transparent 50%),
+                radial-gradient(at 80% 50%, rgba(14, 165, 233, 0.15) 0px, transparent 50%),
+                radial-gradient(at 0% 100%, rgba(139, 92, 246, 0.2) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(236, 72, 153, 0.2) 0px, transparent 50%);
+        }
+        .light .mesh-gradient {
+            background-color: #f8fafc;
+            background-image: 
+                radial-gradient(at 40% 20%, rgba(14, 165, 233, 0.12) 0px, transparent 50%),
+                radial-gradient(at 80% 0%, rgba(139, 92, 246, 0.12) 0px, transparent 50%),
+                radial-gradient(at 0% 50%, rgba(236, 72, 153, 0.08) 0px, transparent 50%);
+        }
+        
+        .drop-zone { border: 2px dashed rgba(139, 92, 246, 0.4); transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .drop-zone:hover, .drop-zone.drag-over { border-color: #8b5cf6; background: rgba(139, 92, 246, 0.08); transform: scale(1.01); }
+        
+        .image-card { transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+        .image-card:hover { transform: translateY(-8px) scale(1.02); box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3); }
+        .image-card:hover .image-overlay { opacity: 1; }
+        .image-overlay { opacity: 0; transition: opacity 0.3s ease; }
+        
+        input[type="range"] { -webkit-appearance: none; appearance: none; height: 6px; background: rgba(139, 92, 246, 0.2); border-radius: 10px; outline: none; }
+        input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 18px; height: 18px; background: linear-gradient(135deg, #0ea5e9, #8b5cf6); border-radius: 50%; cursor: pointer; box-shadow: 0 2px 8px rgba(139, 92, 246, 0.4); }
+        
+        .filter-btn { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .filter-btn:hover { transform: scale(1.08); }
+        .filter-btn.active { box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.6); }
+        
+        .tab-btn.active { background: linear-gradient(135deg, #0ea5e9, #8b5cf6); color: white; }
+        
+        .mobile-menu { transform: translateX(-100%); transition: transform 0.3s ease; }
+        .mobile-menu.open { transform: translateX(0); }
+        
+        .toast { animation: slideInRight 0.3s ease; }
+        
+        .light { color: #1e293b; }
+        .light .text-white { color: #1e293b; }
+        .light .text-gray-400 { color: #64748b; }
+        .light .text-gray-300 { color: #475569; }
+        .light .text-gray-500 { color: #94a3b8; }
+        .light .bg-white\/10 { background: rgba(0, 0, 0, 0.05); }
+        .light .hover\:bg-white\/10:hover { background: rgba(0, 0, 0, 0.08); }
+        .light .hover\:bg-white\/20:hover { background: rgba(0, 0, 0, 0.1); }
+        .light .border-white\/20 { border-color: rgba(0, 0, 0, 0.1); }
+        .light .border-white\/10 { border-color: rgba(0, 0, 0, 0.05); }
+
+        .compare-container { position: relative; overflow: hidden; touch-action: none; }
+        .compare-slider { position: absolute; top: 0; bottom: 0; width: 4px; background: white; cursor: ew-resize; z-index: 10; }
+        .compare-slider::before { content: ''; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 40px; height: 40px; background: white; border-radius: 50%; box-shadow: 0 2px 10px rgba(0,0,0,0.3); }
+        .compare-slider::after { content: '⟷'; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 16px; color: #333; }
+    </style>
+</head>
+<body class="dark">
+    <div id="app" class="mesh-gradient min-h-screen text-white transition-colors duration-500">
+        
+        <!-- Navigation -->
+        <nav class="fixed top-0 left-0 right-0 z-50 glass-strong">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex items-center justify-between h-16 md:h-20">
+                    <a href="#" class="flex items-center gap-3 group">
+                        <div class="w-10 h-10 md:w-12 md:h-12 rounded-xl hero-gradient-animated flex items-center justify-center shadow-lg shadow-purple-500/30">
+                            <i class="fas fa-camera-retro text-white text-lg md:text-xl"></i>
+                        </div>
+                        <div>
+                            <span class="text-xl md:text-2xl font-bold gradient-text">Pixora</span>
+                            <span class="text-xl md:text-2xl font-light text-gray-300">Studio</span>
+                        </div>
+                    </a>
+                    
+                    <div class="hidden md:flex items-center gap-1">
+                        <a href="#upload" class="px-4 py-2 rounded-lg text-gray-300 hover:text-white hover:bg-white/10 transition-all">
+                            <i class="fas fa-cloud-upload-alt mr-2"></i>Upload
+                        </a>
+                        <a href="#gallery" class="px-4 py-2 rounded-lg text-gray-300 hover:text-white hover:bg-white/10 transition-all">
+                            <i class="fas fa-images mr-2"></i>Gallery
+                        </a>
+                        <a href="#editor" class="px-4 py-2 rounded-lg text-gray-300 hover:text-white hover:bg-white/10 transition-all">
+                            <i class="fas fa-wand-magic-sparkles mr-2"></i>Editor
+                        </a>
+                        <a href="#albums" class="px-4 py-2 rounded-lg text-gray-300 hover:text-white hover:bg-white/10 transition-all">
+                            <i class="fas fa-folder mr-2"></i>Albums
+                        </a>
+                    </div>
+                    
+                    <div class="hidden md:flex items-center gap-3">
+                        <button onclick="toggleTheme()" class="p-3 rounded-xl hover:bg-white/10 transition-all" title="Toggle theme">
+                            <i id="themeIcon" class="fas fa-sun text-yellow-400 text-lg"></i>
+                        </button>
+                    </div>
+                    
+                    <button onclick="toggleMobileMenu()" class="md:hidden p-3 rounded-xl hover:bg-white/10 transition-all">
+                        <i id="menuIcon" class="fas fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </nav>
+        
+        <!-- Mobile Menu Overlay -->
+        <div id="menuOverlay" onclick="toggleMobileMenu()" class="hidden fixed inset-0 bg-black/60 z-40 backdrop-blur-sm"></div>
+        
+        <!-- Mobile Menu -->
+        <div id="mobileMenu" class="mobile-menu fixed top-0 left-0 w-72 h-full z-50 glass-strong overflow-y-auto">
+            <div class="p-6">
+                <div class="flex items-center justify-between mb-8">
+                    <span class="text-xl font-bold gradient-text">Menu</span>
+                    <button onclick="toggleMobileMenu()" class="p-2 rounded-lg hover:bg-white/10 transition-all">
+                        <i class="fas fa-times text-lg"></i>
+                    </button>
+                </div>
+                <div class="flex flex-col gap-2">
+                    <a href="#upload" onclick="toggleMobileMenu()" class="flex items-center gap-3 p-3 rounded-xl hover:bg-white/10 transition-all">
+                        <i class="fas fa-cloud-upload-alt w-6"></i>Upload
+                    </a>
+                    <a href="#gallery" onclick="toggleMobileMenu()" class="flex items-center gap-3 p-3 rounded-xl hover:bg-white/10 transition-all">
+                        <i class="fas fa-images w-6"></i>Gallery
+                    </a>
+                    <a href="#editor" onclick="toggleMobileMenu()" class="flex items-center gap-3 p-3 rounded-xl hover:bg-white/10 transition-all">
+                        <i class="fas fa-wand-magic-sparkles w-6"></i>Editor
+                    </a>
+                    <a href="#albums" onclick="toggleMobileMenu()" class="flex items-center gap-3 p-3 rounded-xl hover:bg-white/10 transition-all">
+                        <i class="fas fa-folder w-6"></i>Albums
+                    </a>
+                    <hr class="border-white/10 my-4">
+                    <button onclick="toggleTheme(); toggleMobileMenu();" class="flex items-center gap-3 p-3 rounded-xl hover:bg-white/10 transition-all text-left">
+                        <i class="fas fa-moon w-6"></i>Toggle Theme
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Hero Section -->
+        <section class="pt-28 md:pt-36 pb-16 md:pb-24 px-4">
+            <div class="max-w-7xl mx-auto">
+                <div class="text-center animate-slideUp">
+                    <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full glass mb-6 text-sm">
+                        <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
+                        <span class="text-gray-300">Free to use • Works offline</span>
+                    </div>
+                    
+                    <h1 class="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold mb-6 leading-tight">
+                        Create <span class="gradient-text">Stunning</span> Images
+                        <br class="hidden sm:block">
+                        <span class="text-3xl sm:text-4xl md:text-5xl lg:text-6xl">with Professional Tools</span>
+                    </h1>
+                    
+                    <p class="text-lg md:text-xl text-gray-400 max-w-2xl mx-auto mb-10">
+                        Upload, organize, and edit your photos with powerful tools. Your all-in-one image studio right in your browser.
+                    </p>
+                    
+                    <div class="flex flex-col sm:flex-row gap-4 justify-center mb-12">
+                        <button onclick="document.getElementById('upload').scrollIntoView({behavior: 'smooth'})" 
+                                class="group px-8 py-4 rounded-2xl hero-gradient text-white font-semibold text-lg hover:opacity-90 transition-all shadow-xl shadow-purple-500/30 btn-pulse">
+                            <i class="fas fa-cloud-upload-alt mr-2 group-hover:animate-bounce"></i>
+                            Start Uploading
+                        </button>
+                        <button onclick="document.getElementById('gallery').scrollIntoView({behavior: 'smooth'})" 
+                                class="px-8 py-4 rounded-2xl glass text-white font-semibold text-lg hover:bg-white/20 transition-all">
+                            <i class="fas fa-play mr-2"></i>
+                            Explore Gallery
+                        </button>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto">
+                        <div class="glass rounded-2xl p-5 hover:bg-white/10 transition-all">
+                            <div class="text-3xl md:text-4xl font-bold gradient-text mb-1" id="statImages">0</div>
+                            <div class="text-gray-400 text-sm">Images Uploaded</div>
+                        </div>
+                        <div class="glass rounded-2xl p-5 hover:bg-white/10 transition-all">
+                            <div class="text-3xl md:text-4xl font-bold gradient-text mb-1" id="statAlbums">0</div>
+                            <div class="text-gray-400 text-sm">Albums Created</div>
+                        </div>
+                        <div class="glass rounded-2xl p-5 hover:bg-white/10 transition-all">
+                            <div class="text-3xl md:text-4xl font-bold gradient-text mb-1">15+</div>
+                            <div class="text-gray-400 text-sm">Pro Filters</div>
+                        </div>
+                        <div class="glass rounded-2xl p-5 hover:bg-white/10 transition-all">
+                            <div class="text-3xl md:text-4xl font-bold gradient-text mb-1">100%</div>
+                            <div class="text-gray-400 text-sm">Free Forever</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Features -->
+        <section class="py-16 px-4">
+            <div class="max-w-7xl mx-auto">
+                <div class="grid md:grid-cols-3 gap-6">
+                    <div class="glass rounded-3xl p-8 hover:bg-white/10 transition-all group">
+                        <div class="w-14 h-14 rounded-2xl hero-gradient flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
+                            <i class="fas fa-cloud-upload-alt text-2xl text-white"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mb-3">Easy Upload</h3>
+                        <p class="text-gray-400">Drag & drop multiple images at once. Supports JPG, PNG, GIF, and WebP formats.</p>
+                    </div>
+                    <div class="glass rounded-3xl p-8 hover:bg-white/10 transition-all group">
+                        <div class="w-14 h-14 rounded-2xl hero-gradient flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
+                            <i class="fas fa-wand-magic-sparkles text-2xl text-white"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mb-3">Pro Editor</h3>
+                        <p class="text-gray-400">Crop, rotate, adjust, and apply stunning filters with real-time preview.</p>
+                    </div>
+                    <div class="glass rounded-3xl p-8 hover:bg-white/10 transition-all group">
+                        <div class="w-14 h-14 rounded-2xl hero-gradient flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
+                            <i class="fas fa-download text-2xl text-white"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mb-3">Export Anywhere</h3>
+                        <p class="text-gray-400">Download your creations in PNG or JPG. High quality guaranteed.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Upload Section -->
+        <section id="upload" class="py-16 px-4">
+            <div class="max-w-4xl mx-auto">
+                <div class="text-center mb-10">
+                    <h2 class="text-3xl md:text-4xl font-bold mb-4">
+                        <i class="fas fa-cloud-upload-alt mr-3 text-primary-400"></i>
+                        Upload Your Images
+                    </h2>
+                    <p class="text-gray-400">Drag and drop or click to browse. Supports multiple files.</p>
+                </div>
+                
+                <div id="dropZone" class="drop-zone rounded-3xl p-10 md:p-16 text-center cursor-pointer glass group">
+                    <div class="pointer-events-none">
+                        <div class="w-24 h-24 mx-auto mb-6 rounded-full hero-gradient flex items-center justify-center shadow-lg shadow-purple-500/30 group-hover:scale-110 transition-transform">
+                            <i class="fas fa-cloud-upload-alt text-4xl text-white"></i>
+                        </div>
+                        <h3 class="text-xl md:text-2xl font-semibold mb-3">Drag & Drop your images here</h3>
+                        <p class="text-gray-400 mb-4">or click anywhere to browse files</p>
+                        <div class="flex flex-wrap justify-center gap-2 text-sm text-gray-500">
+                            <span class="px-3 py-1 rounded-full bg-white/5">JPG</span>
+                            <span class="px-3 py-1 rounded-full bg-white/5">PNG</span>
+                            <span class="px-3 py-1 rounded-full bg-white/5">GIF</span>
+                            <span class="px-3 py-1 rounded-full bg-white/5">WebP</span>
+                            <span class="px-3 py-1 rounded-full bg-white/5">Max 10MB</span>
+                        </div>
+                    </div>
+                    <input type="file" id="fileInput" multiple accept="image/*" class="hidden">
+                </div>
+                
+                <div class="mt-6 flex flex-wrap items-center gap-4 justify-center">
+                    <div class="flex items-center gap-2">
+                        <i class="fas fa-folder text-accent-400"></i>
+                        <label class="text-gray-400">Add to album:</label>
+                    </div>
+                    <select id="albumSelect" class="px-4 py-2.5 rounded-xl bg-white/10 border border-white/20 focus:outline-none focus:border-primary-500 min-w-[150px]">
+                        <option value="">No Album</option>
+                    </select>
+                    <button onclick="showCreateAlbumModal()" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 transition-all flex items-center gap-2">
+                        <i class="fas fa-plus"></i>New Album
+                    </button>
+                </div>
+                
+                <div id="uploadPreview" class="mt-8 hidden">
+                    <h4 class="text-lg font-semibold mb-4 flex items-center gap-2">
+                        <i class="fas fa-images text-primary-400"></i>
+                        Ready to upload (<span id="previewCount">0</span> files)
+                    </h4>
+                    <div id="previewGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4"></div>
+                    <div class="mt-6 flex flex-wrap gap-4 justify-center">
+                        <button onclick="processUpload()" class="px-8 py-3 rounded-xl hero-gradient text-white font-semibold hover:opacity-90 transition-all shadow-lg shadow-purple-500/30">
+                            <i class="fas fa-check mr-2"></i>Add to Gallery
+                        </button>
+                        <button onclick="clearUploadPreview()" class="px-8 py-3 rounded-xl bg-red-500/20 text-red-400 hover:bg-red-500/30 transition-all">
+                            <i class="fas fa-times mr-2"></i>Clear All
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Gallery Section -->
+        <section id="gallery" class="py-16 px-4">
+            <div class="max-w-7xl mx-auto">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 mb-10">
+                    <div>
+                        <h2 class="text-3xl md:text-4xl font-bold mb-2">
+                            <i class="fas fa-images mr-3 text-primary-400"></i>
+                            My Gallery
+                        </h2>
+                        <p class="text-gray-400">Click any image to view, edit, or download</p>
+                    </div>
+                    
+                    <div class="flex flex-wrap gap-3">
+                        <div class="relative">
+                            <input type="text" id="searchInput" placeholder="Search images..." 
+                                   oninput="filterGallery()"
+                                   class="pl-10 pr-4 py-2.5 rounded-xl bg-white/10 border border-white/20 focus:outline-none focus:border-primary-500 w-full sm:w-64">
+                            <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-500"></i>
+                        </div>
+                        <select id="filterAlbum" onchange="filterGallery()" class="px-4 py-2.5 rounded-xl bg-white/10 border border-white/20 focus:outline-none">
+                            <option value="">All Albums</option>
+                        </select>
+                        <select id="sortBy" onchange="filterGallery()" class="px-4 py-2.5 rounded-xl bg-white/10 border border-white/20 focus:outline-none">
+                            <option value="newest">Newest First</option>
+                            <option value="oldest">Oldest First</option>
+                            <option value="name">Name A-Z</option>
+                            <option value="favorites">Favorites</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div id="galleryGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4"></div>
+                
+                <div id="emptyGallery" class="text-center py-20 glass rounded-3xl">
+                    <div class="w-24 h-24 mx-auto mb-6 rounded-full bg-white/5 flex items-center justify-center">
+                        <i class="fas fa-images text-4xl text-gray-600"></i>
+                    </div>
+                    <h3 class="text-2xl font-semibold mb-3 text-gray-400">No images yet</h3>
+                    <p class="text-gray-500 mb-6 max-w-md mx-auto">Upload your first image to start building your gallery</p>
+                    <button onclick="document.getElementById('upload').scrollIntoView({behavior: 'smooth'})" 
+                            class="px-6 py-3 rounded-xl hero-gradient text-white font-semibold hover:opacity-90 transition-all">
+                        <i class="fas fa-upload mr-2"></i>Upload Images
+                    </button>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Albums Section -->
+        <section id="albums" class="py-16 px-4">
+            <div class="max-w-7xl mx-auto">
+                <div class="flex items-center justify-between mb-10">
+                    <div>
+                        <h2 class="text-3xl md:text-4xl font-bold mb-2">
+                            <i class="fas fa-folder mr-3 text-accent-400"></i>
+                            My Albums
+                        </h2>
+                        <p class="text-gray-400">Organize your images into collections</p>
+                    </div>
+                    <button onclick="showCreateAlbumModal()" class="px-5 py-2.5 rounded-xl hero-gradient text-white font-semibold hover:opacity-90 transition-all">
+                        <i class="fas fa-plus mr-2"></i>Create Album
+                    </button>
+                </div>
+                
+                <div id="albumsGrid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6"></div>
+                
+                <div id="emptyAlbums" class="hidden text-center py-20 glass rounded-3xl">
+                    <div class="w-24 h-24 mx-auto mb-6 rounded-full bg-white/5 flex items-center justify-center">
+                        <i class="fas fa-folder-plus text-4xl text-gray-600"></i>
+                    </div>
+                    <h3 class="text-2xl font-semibold mb-3 text-gray-400">No albums yet</h3>
+                    <p class="text-gray-500 mb-6">Create albums to organize your images</p>
+                    <button onclick="showCreateAlbumModal()" class="px-6 py-3 rounded-xl hero-gradient text-white font-semibold hover:opacity-90">
+                        <i class="fas fa-plus mr-2"></i>Create Album
+                    </button>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Photo Editor Section -->
+        <section id="editor" class="py-16 px-4">
+            <div class="max-w-7xl mx-auto">
+                <div class="text-center mb-10">
+                    <h2 class="text-3xl md:text-4xl font-bold mb-4">
+                        <i class="fas fa-wand-magic-sparkles mr-3 text-accent-400"></i>
+                        Photo Editor
+                    </h2>
+                    <p class="text-gray-400">Powerful tools to make your images shine</p>
+                </div>
+                
+                <div id="editorPlaceholder" class="text-center py-20 glass rounded-3xl">
+                    <div class="w-28 h-28 mx-auto mb-8 rounded-full hero-gradient flex items-center justify-center shadow-xl shadow-purple-500/30 animate-float">
+                        <i class="fas fa-wand-magic-sparkles text-5xl text-white"></i>
+                    </div>
+                    <h3 class="text-2xl font-semibold mb-3">Select an image to edit</h3>
+                    <p class="text-gray-400 mb-6 max-w-md mx-auto">Click on any image in your gallery to open it in the editor</p>
+                    <button onclick="document.getElementById('gallery').scrollIntoView({behavior: 'smooth'})" 
+                            class="px-6 py-3 rounded-xl hero-gradient text-white font-semibold hover:opacity-90 transition-all">
+                        <i class="fas fa-images mr-2"></i>Go to Gallery
+                    </button>
+                </div>
+                
+                <div id="editorWorkspace" class="hidden">
+                    <div class="flex flex-col xl:flex-row gap-6">
+                        <!-- Canvas Area -->
+                        <div class="flex-1 min-w-0">
+                            <div class="glass rounded-3xl p-4 md:p-6">
+                                <!-- Toolbar -->
+                                <div class="flex flex-wrap items-center gap-2 mb-4 pb-4 border-b border-white/10">
+                                    <div class="flex gap-1">
+                                        <button onclick="undo()" class="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 transition-all" title="Undo">
+                                            <i class="fas fa-undo"></i>
+                                        </button>
+                                        <button onclick="redo()" class="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 transition-all" title="Redo">
+                                            <i class="fas fa-redo"></i>
+                                        </button>
+                                    </div>
+                                    <div class="w-px h-8 bg-white/20 mx-1"></div>
+                                    <div class="flex gap-1">
+                                        <button onclick="rotateImage(-90)" class="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 transition-all" title="Rotate Left">
+                                            <i class="fas fa-rotate-left"></i>
+                                        </button>
+                                        <button onclick="rotateImage(90)" class="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 transition-all" title="Rotate Right">
+                                            <i class="fas fa-rotate-right"></i>
+                                        </button>
+                                        <button onclick="flipImage('h')" class="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 transition-all" title="Flip Horizontal">
+                                            <i class="fas fa-arrows-left-right"></i>
+                                        </button>
+                                        <button onclick="flipImage('v')" class="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 transition-all" title="Flip Vertical">
+                                            <i class="fas fa-arrows-up-down"></i>
+                                        </button>
+                                    </div>
+                                    <div class="w-px h-8 bg-white/20 mx-1"></div>
+                                    <button onclick="toggleCropMode()" id="cropBtn" class="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 transition-all" title="Crop">
+                                        <i class="fas fa-crop-simple"></i>
+                                    </button>
+                                    <button onclick="autoEnhance()" class="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 transition-all" title="Auto Enhance">
+                                        <i class="fas fa-magic"></i>
+                                    </button>
+                                    <div class="flex-1"></div>
+                                    <button onclick="resetEditor()" class="px-4 py-2 rounded-xl bg-red-500/20 text-red-400 hover:bg-red-500/30 transition-all text-sm">
+                                        <i class="fas fa-refresh mr-1"></i>Reset
+                                    </button>
+                                    <button onclick="toggleCompareMode()" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 transition-all text-sm">
+                                        <i class="fas fa-arrows-left-right-to-line mr-1"></i>Compare
+                                    </button>
+                                </div>
+                                
+                                <!-- Canvas -->
+                                <div class="flex justify-center items-center min-h-[300px] md:min-h-[400px] bg-black/20 rounded-2xl overflow-hidden relative" id="canvasContainer">
+                                    <canvas id="editorCanvas"></canvas>
+                                    <!-- Crop overlay -->
+                                    <div id="cropOverlay" class="hidden absolute inset-0 bg-black/50">
+                                        <div id="cropBox" class="absolute border-2 border-white bg-transparent cursor-move" style="top: 10%; left: 10%; width: 80%; height: 80%;">
+                                            <div class="absolute -top-1.5 -left-1.5 w-3 h-3 bg-white border border-purple-500 cursor-nw-resize"></div>
+                                            <div class="absolute -top-1.5 -right-1.5 w-3 h-3 bg-white border border-purple-500 cursor-ne-resize"></div>
+                                            <div class="absolute -bottom-1.5 -left-1.5 w-3 h-3 bg-white border border-purple-500 cursor-sw-resize"></div>
+                                            <div class="absolute -bottom-1.5 -right-1.5 w-3 h-3 bg-white border border-purple-500 cursor-se-resize"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Crop Controls -->
+                                <div id="cropControls" class="hidden mt-4 flex justify-center gap-3">
+                                    <button onclick="applyCrop()" class="px-6 py-2 rounded-xl hero-gradient text-white font-semibold">
+                                        <i class="fas fa-check mr-2"></i>Apply Crop
+                                    </button>
+                                    <button onclick="cancelCrop()" class="px-6 py-2 rounded-xl bg-white/10 hover:bg-white/20 transition-all">
+                                        <i class="fas fa-times mr-2"></i>Cancel
+                                    </button>
+                                </div>
+                                
+                                <!-- Image Info -->
+                                <div class="mt-4 flex flex-wrap items-center justify-between text-sm text-gray-400">
+                                    <span id="imageName">image.jpg</span>
+                                    <span id="imageSize">1920 x 1080</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Editor Tools Panel -->
+                        <div class="xl:w-80 flex-shrink-0">
+                            <div class="glass rounded-3xl p-4 md:p-6 sticky top-24">
+                                <!-- Tabs -->
+                                <div class="flex gap-1 mb-6 bg-white/5 rounded-xl p-1">
+                                    <button onclick="switchTab('adjust')" class="tab-btn flex-1 py-2.5 px-4 rounded-lg text-sm font-medium transition-all active" data-tab="adjust">
+                                        <i class="fas fa-sliders mr-2"></i>Adjust
+                                    </button>
+                                    <button onclick="switchTab('filters')" class="tab-btn flex-1 py-2.5 px-4 rounded-lg text-sm font-medium transition-all" data-tab="filters">
+                                        <i class="fas fa-palette mr-2"></i>Filters
+                                    </button>
+                                </div>
+                                
+                                <!-- Adjust Panel -->
+                                <div id="adjustPanel" class="tab-panel space-y-5">
+                                    <div>
+                                        <div class="flex justify-between mb-2">
+                                            <label class="text-sm text-gray-400">Brightness</label>
+                                            <span id="brightnessVal" class="text-sm text-primary-400">0</span>
+                                        </div>
+                                        <input type="range" id="brightness" min="-100" max="100" value="0" oninput="updateAdjustments()" class="w-full">
+                                    </div>
+                                    <div>
+                                        <div class="flex justify-between mb-2">
+                                            <label class="text-sm text-gray-400">Contrast</label>
+                                            <span id="contrastVal" class="text-sm text-primary-400">0</span>
+                                        </div>
+                                        <input type="range" id="contrast" min="-100" max="100" value="0" oninput="updateAdjustments()" class="w-full">
+                                    </div>
+                                    <div>
+                                        <div class="flex justify-between mb-2">
+                                            <label class="text-sm text-gray-400">Saturation</label>
+                                            <span id="saturationVal" class="text-sm text-primary-400">0</span>
+                                        </div>
+                                        <input type="range" id="saturation" min="-100" max="100" value="0" oninput="updateAdjustments()" class="w-full">
+                                    </div>
+                                    <div>
+                                        <div class="flex justify-between mb-2">
+                                            <label class="text-sm text-gray-400">Exposure</label>
+                                            <span id="exposureVal" class="text-sm text-primary-400">0</span>
+                                        </div>
+                                        <input type="range" id="exposure" min="-100" max="100" value="0" oninput="updateAdjustments()" class="w-full">
+                                    </div>
+                                    <div>
+                                        <div class="flex justify-between mb-2">
+                                            <label class="text-sm text-gray-400">Blur</label>
+                                            <span id="blurVal" class="text-sm text-primary-400">0</span>
+                                        </div>
+                                        <input type="range" id="blur" min="0" max="20" value="0" oninput="updateAdjustments()" class="w-full">
+                                    </div>
+                                    <div>
+                                        <div class="flex justify-between mb-2">
+                                            <label class="text-sm text-gray-400">Hue Rotate</label>
+                                            <span id="hueVal" class="text-sm text-primary-400">0°</span>
+                                        </div>
+                                        <input type="range" id="hue" min="0" max="360" value="0" oninput="updateAdjustments()" class="w-full">
+                                    </div>
+                                    <div>
+                                        <div class="flex justify-between mb-2">
+                                            <label class="text-sm text-gray-400">Grayscale</label>
+                                            <span id="grayscaleVal" class="text-sm text-primary-400">0%</span>
+                                        </div>
+                                        <input type="range" id="grayscale" min="0" max="100" value="0" oninput="updateAdjustments()" class="w-full">
+                                    </div>
+                                </div>
+                                
+                                <!-- Filters Panel -->
+                                <div id="filtersPanel" class="tab-panel hidden">
+                                    <div class="grid grid-cols-3 gap-3">
+                                        <button onclick="applyFilter('none')" class="filter-btn p-2 rounded-xl bg-white/10 hover:bg-white/20 text-center active" data-filter="none">
+                                            <div class="w-full aspect-square rounded-lg bg-gradient-to-br from-gray-400 to-gray-600 mb-2"></div>
+                                            <span class="text-xs">None</span>
+                                        </button>
+                                        <button onclick="applyFilter('grayscale')" class="filter-btn p-2 rounded-xl bg-white/10 hover:bg-white/20 text-center" data-filter="grayscale">
+                                            <div class="w-full aspect-square rounded-lg bg-gradient-to-br from-gray-300 to-gray-700 mb-2"></div>
+                                            <span class="text-xs">B&W</span>
+                                        </button>
+                                        <button onclick="applyFilter('sepia')" class="filter-btn p-2 rounded-xl bg-white/10 hover:bg-white/20 text-center" data-filter="sepia">
+                                            <div class="w-full aspect-square rounded-lg bg-gradient-to-br from-amber-200 to-amber-600 mb-2"></div>
+                                            <span class="text-xs">Sepia</span>
+                                        </button>
+                                        <button onclick="applyFilter('vintage')" class="filter-btn p-2 rounded-xl bg-white/10 hover:bg-white/20 text-center" data-filter="vintage">
+                                            <div class="w-full aspect-square rounded-lg bg-gradient-to-br from-yellow-200 to-orange-400 mb-2"></div>
+                                            <span class="text-xs">Vintage</span>
+                                        </button>
+                                        <button onclick="applyFilter('cool')" class="filter-btn p-2 rounded-xl bg-white/10 hover:bg-white/20 text-center" data-filter="cool">
+                                            <div class="w-full aspect-square rounded-lg bg-gradient-to-br from-cyan-300 to-blue-600 mb-2"></div>
+                                            <span class="text-xs">Cool</span>
+                                        </button>
+                                        <button onclick="applyFilter('warm')" class="filter-btn p-2 rounded-xl bg-white/10 hover:bg-white/20 text-center" data-filter="warm">
+                                            <div class="w-full aspect-square rounded-lg bg-gradient-to-br from-orange-300 to-red-500 mb-2"></div>
+                                            <span class="text-xs">Warm</span>
+                                        </button>
+                                        <button onclick="applyFilter('dramatic')" class="filter-btn p-2 rounded-xl bg-white/10 hover:bg-white/20 text-center" data-filter="dramatic">
+                                            <div class="w-full aspect-square rounded-lg bg-gradient-to-br from-gray-900 to-purple-900 mb-2"></div>
+                                            <span class="text-xs">Dramatic</span>
+                                        </button>
+                                        <button onclick="applyFilter('fade')" class="filter-btn p-2 rounded-xl bg-white/10 hover:bg-white/20 text-center" data-filter="fade">
+                                            <div class="w-full aspect-square rounded-lg bg-gradient-to-br from-gray-200 to-gray-400 mb-2 opacity-70"></div>
+                                            <span class="text-xs">Fade</span>
+                                        </button>
+                                        <button onclick="applyFilter('vivid')" class="filter-btn p-2 rounded-xl bg-white/10 hover:bg-white/20 text-center" data-filter="vivid">
+                                            <div class="w-full aspect-square rounded-lg bg-gradient-to-br from-pink-400 via-purple-500 to-indigo-500 mb-2"></div>
+                                            <span class="text-xs">Vivid</span>
+                                        </button>
+                                        <button onclick="applyFilter('retro')" class="filter-btn p-2 rounded-xl bg-white/10 hover:bg-white/20 text-center" data-filter="retro">
+                                            <div class="w-full aspect-square rounded-lg bg-gradient-to-br from-yellow-300 to-green-400 mb-2"></div>
+                                            <span class="text-xs">Retro</span>
+                                        </button>
+                                        <button onclick="applyFilter('noir')" class="filter-btn p-2 rounded-xl bg-white/10 hover:bg-white/20 text-center" data-filter="noir">
+                                            <div class="w-full aspect-square rounded-lg bg-gradient-to-br from-black to-gray-800 mb-2"></div>
+                                            <span class="text-xs">Noir</span>
+                                        </button>
+                                        <button onclick="applyFilter('invert')" class="filter-btn p-2 rounded-xl bg-white/10 hover:bg-white/20 text-center" data-filter="invert">
+                                            <div class="w-full aspect-square rounded-lg bg-gradient-to-br from-white to-black mb-2"></div>
+                                            <span class="text-xs">Invert</span>
+                                        </button>
+                                        <button onclick="applyFilter('cyberpunk')" class="filter-btn p-2 rounded-xl bg-white/10 hover:bg-white/20 text-center" data-filter="cyberpunk">
+                                            <div class="w-full aspect-square rounded-lg bg-gradient-to-br from-pink-500 to-cyan-500 mb-2"></div>
+                                            <span class="text-xs">Cyberpunk</span>
+                                        </button>
+                                        <button onclick="applyFilter('sunset')" class="filter-btn p-2 rounded-xl bg-white/10 hover:bg-white/20 text-center" data-filter="sunset">
+                                            <div class="w-full aspect-square rounded-lg bg-gradient-to-br from-orange-400 to-pink-600 mb-2"></div>
+                                            <span class="text-xs">Sunset</span>
+                                        </button>
+                                        <button onclick="applyFilter('forest')" class="filter-btn p-2 rounded-xl bg-white/10 hover:bg-white/20 text-center" data-filter="forest">
+                                            <div class="w-full aspect-square rounded-lg bg-gradient-to-br from-green-400 to-emerald-700 mb-2"></div>
+                                            <span class="text-xs">Forest</span>
+                                        </button>
+                                    </div>
+                                </div>
+                                
+                                <!-- Download Section -->
+                                <div class="mt-6 pt-6 border-t border-white/10">
+                                    <div class="mb-4">
+                                        <label class="text-sm text-gray-400 block mb-2">File Name</label>
+                                        <input type="text" id="downloadName" value="pixora-edit" class="w-full px-4 py-2.5 rounded-xl bg-white/10 border border-white/20 focus:outline-none focus:border-primary-500">
+                                    </div>
+                                    <div class="flex gap-3">
+                                        <button onclick="downloadImage('png')" class="flex-1 py-3 rounded-xl hero-gradient text-white font-semibold hover:opacity-90 transition-all">
+                                            <i class="fas fa-download mr-2"></i>PNG
+                                        </button>
+                                        <button onclick="downloadImage('jpg')" class="flex-1 py-3 rounded-xl bg-white/10 hover:bg-white/20 transition-all font-semibold">
+                                            <i class="fas fa-download mr-2"></i>JPG
+                                        </button>
+                                    </div>
+                                    <button onclick="saveToGallery()" class="w-full mt-3 py-3 rounded-xl bg-green-500/20 text-green-400 hover:bg-green-500/30 transition-all font-semibold">
+                                        <i class="fas fa-save mr-2"></i>Save to Gallery
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Footer -->
+        <footer class="py-12 px-4 border-t border-white/10">
+            <div class="max-w-7xl mx-auto">
+                <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl hero-gradient flex items-center justify-center">
+                            <i class="fas fa-camera-retro text-white"></i>
+                        </div>
+                        <span class="text-xl font-bold gradient-text">Pixora Studio</span>
+                    </div>
+                    <p class="text-gray-500 text-sm">© 2024 Pixora Studio. All rights reserved. Made with ❤️</p>
+                    <div class="flex gap-4">
+                        <a href="#" class="p-2 rounded-lg hover:bg-white/10 transition-all text-gray-400 hover:text-white">
+                            <i class="fab fa-twitter text-lg"></i>
+                        </a>
+                        <a href="#" class="p-2 rounded-lg hover:bg-white/10 transition-all text-gray-400 hover:text-white">
+                            <i class="fab fa-instagram text-lg"></i>
+                        </a>
+                        <a href="#" class="p-2 rounded-lg hover:bg-white/10 transition-all text-gray-400 hover:text-white">
+                            <i class="fab fa-github text-lg"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </footer>
+    </div>
+    
+    <!-- Lightbox Modal -->
+    <div id="lightboxModal" class="fixed inset-0 z-50 hidden">
+        <div class="absolute inset-0 bg-black/90 backdrop-blur-sm" onclick="closeLightbox()"></div>
+        <div class="absolute inset-0 flex items-center justify-center p-4">
+            <button onclick="prevImage()" class="absolute left-4 md:left-8 p-3 md:p-4 rounded-full glass hover:bg-white/20 transition-all z-10">
+                <i class="fas fa-chevron-left text-xl md:text-2xl"></i>
+            </button>
+            <div class="max-w-5xl w-full animate-scaleIn">
+                <img id="lightboxImage" src="" alt="" class="max-h-[80vh] mx-auto rounded-2xl shadow-2xl">
+                <div class="mt-4 flex flex-wrap items-center justify-center gap-3">
+                    <button onclick="editImage(currentLightboxIndex)" class="px-6 py-3 rounded-xl hero-gradient text-white font-semibold hover:opacity-90 transition-all">
+                        <i class="fas fa-edit mr-2"></i>Edit
+                    </button>
+                    <button onclick="toggleFavorite(currentLightboxIndex)" id="favBtn" class="px-6 py-3 rounded-xl bg-white/10 hover:bg-white/20 transition-all">
+                        <i class="far fa-heart mr-2"></i>Favorite
+                    </button>
+                    <button onclick="downloadFromGallery(currentLightboxIndex)" class="px-6 py-3 rounded-xl bg-white/10 hover:bg-white/20 transition-all">
+                        <i class="fas fa-download mr-2"></i>Download
+                    </button>
+                    <button onclick="deleteImage(currentLightboxIndex)" class="px-6 py-3 rounded-xl bg-red-500/20 text-red-400 hover:bg-red-500/30 transition-all">
+                        <i class="fas fa-trash mr-2"></i>Delete
+                    </button>
+                </div>
+            </div>
+            <button onclick="nextImage()" class="absolute right-4 md:right-8 p-3 md:p-4 rounded-full glass hover:bg-white/20 transition-all z-10">
+                <i class="fas fa-chevron-right text-xl md:text-2xl"></i>
+            </button>
+            <button onclick="closeLightbox()" class="absolute top-4 right-4 p-3 rounded-full glass hover:bg-white/20 transition-all z-10">
+                <i class="fas fa-times text-xl"></i>
+            </button>
+        </div>
+    </div>
+    
+    <!-- Create Album Modal -->
+    <div id="albumModal" class="fixed inset-0 z-50 hidden">
+        <div class="absolute inset-0 bg-black/70 backdrop-blur-sm" onclick="closeAlbumModal()"></div>
+        <div class="absolute inset-0 flex items-center justify-center p-4">
+            <div class="glass-strong rounded-3xl p-6 md:p-8 w-full max-w-md animate-scaleIn relative">
+                <button onclick="closeAlbumModal()" class="absolute top-4 right-4 p-2 rounded-lg hover:bg-white/10 transition-all">
+                    <i class="fas fa-times"></i>
+                </button>
+                <h3 class="text-2xl font-bold mb-6">Create New Album</h3>
+                <div class="space-y-4">
+                    <div>
+                        <label class="text-sm text-gray-400 block mb-2">Album Name</label>
+                        <input type="text" id="albumName" placeholder="My Album" class="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/20 focus:outline-none focus:border-primary-500">
+                    </div>
+                    <div>
+                        <label class="text-sm text-gray-400 block mb-2">Description (optional)</label>
+                        <textarea id="albumDesc" placeholder="Album description..." rows="3" class="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/20 focus:outline-none focus:border-primary-500 resize-none"></textarea>
+                    </div>
+                    <div>
+                        <label class="text-sm text-gray-400 block mb-2">Cover Color</label>
+                        <div class="flex gap-2">
+                            <button onclick="selectAlbumColor('#0ea5e9')" class="w-10 h-10 rounded-xl bg-sky-500 album-color ring-2 ring-white ring-offset-2 ring-offset-transparent" data-color="#0ea5e9"></button>
+                            <button onclick="selectAlbumColor('#8b5cf6')" class="w-10 h-10 rounded-xl bg-violet-500 album-color" data-color="#8b5cf6"></button>
+                            <button onclick="selectAlbumColor('#ec4899')" class="w-10 h-10 rounded-xl bg-pink-500 album-color" data-color="#ec4899"></button>
+                            <button onclick="selectAlbumColor('#10b981')" class="w-10 h-10 rounded-xl bg-emerald-500 album-color" data-color="#10b981"></button>
+                            <button onclick="selectAlbumColor('#f59e0b')" class="w-10 h-10 rounded-xl bg-amber-500 album-color" data-color="#f59e0b"></button>
+                            <button onclick="selectAlbumColor('#ef4444')" class="w-10 h-10 rounded-xl bg-red-500 album-color" data-color="#ef4444"></button>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex gap-3 mt-8">
+                    <button onclick="createAlbum()" class="flex-1 py-3 rounded-xl hero-gradient text-white font-semibold hover:opacity-90 transition-all">
+                        <i class="fas fa-plus mr-2"></i>Create Album
+                    </button>
+                    <button onclick="closeAlbumModal()" class="px-6 py-3 rounded-xl bg-white/10 hover:bg-white/20 transition-all">
+                        Cancel
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Compare Modal -->
+    <div id="compareModal" class="fixed inset-0 z-50 hidden">
+        <div class="absolute inset-0 bg-black/90 backdrop-blur-sm" onclick="closeCompareModal()"></div>
+        <div class="absolute inset-0 flex items-center justify-center p-4">
+            <div class="glass-strong rounded-3xl p-6 w-full max-w-4xl animate-scaleIn relative">
+                <button onclick="closeCompareModal()" class="absolute top-4 right-4 p-2 rounded-lg hover:bg-white/10 transition-all z-20">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+                <h3 class="text-2xl font-bold mb-6 text-center">Before / After Comparison</h3>
+                <div class="compare-container relative h-[60vh] rounded-2xl overflow-hidden bg-black/30">
+                    <img id="compareAfter" src="" alt="After" class="absolute inset-0 w-full h-full object-contain">
+                    <div id="compareBeforeWrapper" class="absolute inset-0 overflow-hidden" style="width: 50%;">
+                        <img id="compareBefore" src="" alt="Before" class="absolute top-0 left-0 h-full object-contain" style="width: auto; max-width: none;">
+                    </div>
+                    <div id="compareSlider" class="compare-slider" style="left: 50%;"></div>
+                </div>
+                <div class="flex justify-center gap-4 mt-6">
+                    <span class="px-4 py-2 rounded-xl bg-white/10 text-sm">← Original</span>
+                    <span class="px-4 py-2 rounded-xl bg-white/10 text-sm">Edited →</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Toast Container -->
+    <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2"></div>
+
+    <script>
+        // ==================== STATE ====================
+        let images = JSON.parse(localStorage.getItem('pixora_images')) || [];
+        let albums = JSON.parse(localStorage.getItem('pixora_albums')) || [];
+        let pendingFiles = [];
+        let currentLightboxIndex = 0;
+        let selectedAlbumColor = '#0ea5e9';
+        let isDarkMode = localStorage.getItem('pixora_theme') !== 'light';
+        
+        // Editor State
+        let originalImage = null;
+        let originalImageData = null;
+        let currentImageData = null;
+        let canvas = null;
+        let ctx = null;
+        let editorHistory = [];
+        let historyIndex = -1;
+        let currentFilter = 'none';
+        let isCropMode = false;
+        let rotation = 0;
+        let flipH = false;
+        let flipV = false;
+        
+        // ==================== INITIALIZATION ====================
+        document.addEventListener('DOMContentLoaded', () => {
+            initTheme();
+            initDropZone();
+            renderGallery();
+            renderAlbums();
+            updateStats();
+            initCanvas();
+            initKeyboardShortcuts();
+            initCompareSlider();
+            initTouchGestures();
+        });
+        
+        function initTheme() {
+            if (!isDarkMode) {
+                document.body.classList.remove('dark');
+                document.body.classList.add('light');
+                document.getElementById('themeIcon').className = 'fas fa-moon text-gray-400 text-lg';
+            }
+        }
+        
+        function toggleTheme() {
+            isDarkMode = !isDarkMode;
+            localStorage.setItem('pixora_theme', isDarkMode ? 'dark' : 'light');
+            document.body.classList.toggle('dark', isDarkMode);
+            document.body.classList.toggle('light', !isDarkMode);
+            document.getElementById('themeIcon').className = isDarkMode 
+                ? 'fas fa-sun text-yellow-400 text-lg' 
+                : 'fas fa-moon text-gray-400 text-lg';
+        }
+        
+        function initCanvas() {
+            canvas = document.getElementById('editorCanvas');
+            ctx = canvas.getContext('2d', { willReadFrequently: true });
+        }
+        
+        function initKeyboardShortcuts() {
+            document.addEventListener('keydown', (e) => {
+                if (e.ctrlKey && e.key === 'z') { e.preventDefault(); undo(); }
+                if (e.ctrlKey && e.key === 'y') { e.preventDefault(); redo(); }
+                if (e.key === 'Escape') {
+                    closeLightbox();
+                    closeAlbumModal();
+                    closeCompareModal();
+                    if (isCropMode) cancelCrop();
+                }
+                if (e.key === 'ArrowLeft' && !document.getElementById('lightboxModal').classList.contains('hidden')) prevImage();
+                if (e.key === 'ArrowRight' && !document.getElementById('lightboxModal').classList.contains('hidden')) nextImage();
+            });
+        }
+        
+        // ==================== MOBILE ====================
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobileMenu');
+            const overlay = document.getElementById('menuOverlay');
+            const icon = document.getElementById('menuIcon');
+            
+            menu.classList.toggle('open');
+            overlay.classList.toggle('hidden');
+            icon.className = menu.classList.contains('open') ? 'fas fa-times text-xl' : 'fas fa-bars text-xl';
+        }
+        
+        function initTouchGestures() {
+            let touchStartX = 0;
+            let touchEndX = 0;
+            
+            const lightbox = document.getElementById('lightboxModal');
+            lightbox.addEventListener('touchstart', (e) => {
+                touchStartX = e.changedTouches[0].screenX;
+            }, { passive: true });
+            
+            lightbox.addEventListener('touchend', (e) => {
+                touchEndX = e.changedTouches[0].screenX;
+                const diff = touchStartX - touchEndX;
+                if (Math.abs(diff) > 50) {
+                    if (diff > 0) nextImage();
+                    else prevImage();
+                }
+            }, { passive: true });
+        }
+        
+        // ==================== DROP ZONE ====================
+        function initDropZone() {
+            const dropZone = document.getElementById('dropZone');
+            const fileInput = document.getElementById('fileInput');
+            
+            dropZone.addEventListener('click', () => fileInput.click());
+            
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                dropZone.addEventListener(eventName, (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                });
+            });
+            
+            ['dragenter', 'dragover'].forEach(eventName => {
+                dropZone.addEventListener(eventName, () => dropZone.classList.add('drag-over'));
+            });
+            
+            ['dragleave', 'drop'].forEach(eventName => {
+                dropZone.addEventListener(eventName, () => dropZone.classList.remove('drag-over'));
+            });
+            
+            dropZone.addEventListener('drop', (e) => handleFiles(e.dataTransfer.files));
+            fileInput.addEventListener('change', (e) => handleFiles(e.target.files));
+        }
+        
+        function handleFiles(files) {
+            const validTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+            const maxSize = 10 * 1024 * 1024;
+            
+            Array.from(files).forEach(file => {
+                if (!validTypes.includes(file.type)) {
+                    showToast('Invalid file type: ' + file.name, 'error');
+                    return;
+                }
+                if (file.size > maxSize) {
+                    showToast('File too large: ' + file.name, 'error');
+                    return;
+                }
+                
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    pendingFiles.push({
+                        name: file.name,
+                        data: e.target.result,
+                        type: file.type,
+                        size: file.size
+                    });
+                    renderUploadPreview();
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+        
+        function renderUploadPreview() {
+            const preview = document.getElementById('uploadPreview');
+            const grid = document.getElementById('previewGrid');
+            const count = document.getElementById('previewCount');
+            
+            if (pendingFiles.length === 0) {
+                preview.classList.add('hidden');
+                return;
+            }
+            
+            preview.classList.remove('hidden');
+            count.textContent = pendingFiles.length;
+            
+            grid.innerHTML = pendingFiles.map((file, index) => `
+                <div class="relative group animate-fadeIn">
+                    <img src="${file.data}" alt="${file.name}" class="w-full aspect-square object-cover rounded-xl">
+                    <button onclick="removePreviewFile(${index})" class="absolute top-2 right-2 p-2 rounded-lg bg-red-500/80 text-white opacity-0 group-hover:opacity-100 transition-opacity">
+                        <i class="fas fa-times"></i>
+                    </button>
+                    <div class="absolute bottom-0 left-0 right-0 p-2 bg-black/50 text-xs truncate rounded-b-xl">
+                        ${file.name}
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        function removePreviewFile(index) {
+            pendingFiles.splice(index, 1);
+            renderUploadPreview();
+        }
+        
+        function clearUploadPreview() {
+            pendingFiles = [];
+            renderUploadPreview();
+            document.getElementById('fileInput').value = '';
+        }
+        
+        function processUpload() {
+            if (pendingFiles.length === 0) {
+                showToast('No files to upload', 'error');
+                return;
+            }
+            
+            const albumId = document.getElementById('albumSelect').value;
+            const count = pendingFiles.length;
+            
+            pendingFiles.forEach(file => {
+                images.push({
+                    id: Date.now() + Math.random(),
+                    name: file.name,
+                    data: file.data,
+                    album: albumId,
+                    date: new Date().toISOString(),
+                    favorite: false
+                });
+            });
+            
+            saveImages();
+            renderGallery();
+            updateStats();
+            clearUploadPreview();
+            showToast(`${count} image(s) uploaded successfully!`, 'success');
+            
+            setTimeout(() => {
+                document.getElementById('gallery').scrollIntoView({ behavior: 'smooth' });
+            }, 500);
+        }
+        
+        // ==================== GALLERY ====================
+        function renderGallery() {
+            const grid = document.getElementById('galleryGrid');
+            const empty = document.getElementById('emptyGallery');
+            const filteredImages = getFilteredImages();
+            
+            if (filteredImages.length === 0) {
+                grid.innerHTML = '';
+                empty.classList.remove('hidden');
+                return;
+            }
+            
+            empty.classList.add('hidden');
+            grid.innerHTML = filteredImages.map((img) => {
+                const originalIndex = images.indexOf(img);
+                return `
+                <div class="image-card relative rounded-2xl overflow-hidden cursor-pointer glass group" onclick="openLightbox(${originalIndex})">
+                    <img src="${img.data}" alt="${img.name}" class="w-full aspect-square object-cover">
+                    <div class="image-overlay absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex flex-col justify-end p-3">
+                        <p class="text-sm font-medium truncate text-white">${img.name}</p>
+                        <p class="text-xs text-gray-300">${formatDate(img.date)}</p>
+                    </div>
+                    ${img.favorite ? '<div class="absolute top-2 right-2 text-red-500"><i class="fas fa-heart"></i></div>' : ''}
+                </div>
+            `}).join('');
+        }
+        
+        function getFilteredImages() {
+            const search = document.getElementById('searchInput').value.toLowerCase();
+            const albumFilter = document.getElementById('filterAlbum').value;
+            const sortBy = document.getElementById('sortBy').value;
+            
+            let filtered = [...images];
+            
+            if (search) {
+                filtered = filtered.filter(img => img.name.toLowerCase().includes(search));
+            }
+            
+            if (albumFilter) {
+                filtered = filtered.filter(img => img.album === albumFilter);
+            }
+            
+            switch (sortBy) {
+                case 'newest':
+                    filtered.sort((a, b) => new Date(b.date) - new Date(a.date));
+                    break;
+                case 'oldest':
+                    filtered.sort((a, b) => new Date(a.date) - new Date(b.date));
+                    break;
+                case 'name':
+                    filtered.sort((a, b) => a.name.localeCompare(b.name));
+                    break;
+                case 'favorites':
+                    filtered = filtered.filter(img => img.favorite);
+                    break;
+            }
+            
+            return filtered;
+        }
+        
+        function filterGallery() {
+            renderGallery();
+        }
+        
+        // ==================== LIGHTBOX ====================
+        function openLightbox(index) {
+            if (index < 0 || index >= images.length) return;
+            
+            currentLightboxIndex = index;
+            const modal = document.getElementById('lightboxModal');
+            const img = document.getElementById('lightboxImage');
+            const favBtn = document.getElementById('favBtn');
+            
+            img.src = images[index].data;
+            img.alt = images[index].name;
+            
+            favBtn.innerHTML = images[index].favorite 
+                ? '<i class="fas fa-heart text-red-500 mr-2"></i>Unfavorite'
+                : '<i class="far fa-heart mr-2"></i>Favorite';
+            
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+        
+        function closeLightbox() {
+            const modal = document.getElementById('lightboxModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+        
+        function prevImage() {
+            if (images.length === 0) return;
+            currentLightboxIndex = (currentLightboxIndex - 1 + images.length) % images.length;
+            openLightbox(currentLightboxIndex);
+        }
+        
+        function nextImage() {
+            if (images.length === 0) return;
+            currentLightboxIndex = (currentLightboxIndex + 1) % images.length;
+            openLightbox(currentLightboxIndex);
+        }
+        
+        function toggleFavorite(index) {
+            images[index].favorite = !images[index].favorite;
+            saveImages();
+            openLightbox(index);
+            renderGallery();
+            showToast(images[index].favorite ? 'Added to favorites!' : 'Removed from favorites', 'success');
+        }
+        
+        function deleteImage(index) {
+            if (confirm('Are you sure you want to delete this image?')) {
+                images.splice(index, 1);
+                saveImages();
+                closeLightbox();
+                renderGallery();
+                updateStats();
+                showToast('Image deleted', 'success');
+            }
+        }
+        
+        function downloadFromGallery(index) {
+            const img = images[index];
+            const link = document.createElement('a');
+            link.download = img.name;
+            link.href = img.data;
+            link.click();
+            showToast('Download started!', 'success');
+        }
+        
+        // ==================== ALBUMS ====================
+        function renderAlbums() {
+            const grid = document.getElementById('albumsGrid');
+            const empty = document.getElementById('emptyAlbums');
+            const albumSelect = document.getElementById('albumSelect');
+            const filterAlbum = document.getElementById('filterAlbum');
+            
+            const options = albums.map(a => `<option value="${a.id}">${a.name}</option>`).join('');
+            albumSelect.innerHTML = '<option value="">No Album</option>' + options;
+            filterAlbum.innerHTML = '<option value="">All Albums</option>' + options;
+            
+            if (albums.length === 0) {
+                grid.innerHTML = '';
+                empty.classList.remove('hidden');
+                return;
+            }
+            
+            empty.classList.add('hidden');
+            grid.innerHTML = albums.map(album => {
+                const albumImages = images.filter(img => img.album === album.id);
+                const coverImage = albumImages[0]?.data || '';
+                
+                return `
+                    <div class="glass rounded-2xl overflow-hidden hover:bg-white/10 transition-all cursor-pointer group" onclick="filterByAlbum('${album.id}')">
+                        <div class="aspect-video relative overflow-hidden" style="background: linear-gradient(135deg, ${album.color}, ${album.color}dd)">
+                            ${coverImage 
+                                ? `<img src="${coverImage}" alt="${album.name}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">`
+                                : `<div class="w-full h-full flex items-center justify-center"><i class="fas fa-folder text-4xl text-white/50"></i></div>`
+                            }
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+                            <div class="absolute bottom-0 left-0 right-0 p-4">
+                                <h4 class="font-bold text-lg text-white">${album.name}</h4>
+                                <p class="text-sm text-gray-200">${albumImages.length} image${albumImages.length !== 1 ? 's' : ''}</p>
+                            </div>
+                        </div>
+                        <div class="p-3 flex justify-between items-center">
+                            <span class="text-sm text-gray-400 truncate flex-1">${album.description || 'No description'}</span>
+                            <button onclick="event.stopPropagation(); deleteAlbum('${album.id}')" class="p-2 rounded-lg hover:bg-red-500/20 text-red-400 transition-all ml-2">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        function showCreateAlbumModal() {
+            document.getElementById('albumModal').classList.remove('hidden');
+            document.getElementById('albumModal').classList.add('flex');
+            document.getElementById('albumName').focus();
+        }
+        
+        function closeAlbumModal() {
+            document.getElementById('albumModal').classList.add('hidden');
+            document.getElementById('albumModal').classList.remove('flex');
+            document.getElementById('albumName').value = '';
+            document.getElementById('albumDesc').value = '';
+        }
+        
+        function selectAlbumColor(color) {
+            selectedAlbumColor = color;
+            document.querySelectorAll('.album-color').forEach(btn => {
+                if (btn.dataset.color === color) {
+                    btn.classList.add('ring-2', 'ring-white', 'ring-offset-2');
+                } else {
+                    btn.classList.remove('ring-2', 'ring-white', 'ring-offset-2');
+                }
+            });
+        }
+        
+        function createAlbum() {
+            const name = document.getElementById('albumName').value.trim();
+            const desc = document.getElementById('albumDesc').value.trim();
+            
+            if (!name) {
+                showToast('Please enter an album name', 'error');
+                return;
+            }
+            
+            albums.push({
+                id: Date.now().toString(),
+                name,
+                description: desc,
+                color: selectedAlbumColor,
+                date: new Date().toISOString()
+            });
+            
+            saveAlbums();
+            renderAlbums();
+            updateStats();
+            closeAlbumModal();
+            showToast('Album created successfully!', 'success');
+        }
+        
+        function deleteAlbum(id) {
+            if (confirm('Are you sure you want to delete this album? Images will not be deleted.')) {
+                albums = albums.filter(a => a.id !== id);
+                images.forEach(img => {
+                    if (img.album === id) img.album = '';
+                });
+                saveAlbums();
+                saveImages();
+                renderAlbums();
+                renderGallery();
+                updateStats();
+                showToast('Album deleted', 'success');
+            }
+        }
+        
+        function filterByAlbum(albumId) {
+            document.getElementById('filterAlbum').value = albumId;
+            filterGallery();
+            document.getElementById('gallery').scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        // ==================== EDITOR ====================
+        function editImage(index) {
+            closeLightbox();
+            
+            const img = images[index];
+            currentImageData = img;
+            
+            document.getElementById('editorPlaceholder').classList.add('hidden');
+            document.getElementById('editorWorkspace').classList.remove('hidden');
+            document.getElementById('imageName').textContent = img.name;
+            document.getElementById('downloadName').value = img.name.replace(/\.[^/.]+$/, '') + '-edited';
+            
+            const image = new Image();
+            image.onload = () => {
+                originalImage = image;
+                originalImageData = img.data;
+                resetEditorState();
+                renderCanvas();
+                saveToHistory();
+                document.getElementById('imageSize').textContent = `${image.width} x ${image.height}`;
+            };
+            image.src = img.data;
+            
+            setTimeout(() => {
+                document.getElementById('editor').scrollIntoView({ behavior: 'smooth' });
+            }, 100);
+        }
+        
+        function resetEditorState() {
+            rotation = 0;
+            flipH = false;
+            flipV = false;
+            currentFilter = 'none';
+            editorHistory = [];
+            historyIndex = -1;
+            
+            document.getElementById('brightness').value = 0;
+            document.getElementById('contrast').value = 0;
+            document.getElementById('saturation').value = 0;
+            document.getElementById('exposure').value = 0;
+            document.getElementById('blur').value = 0;
+            document.getElementById('hue').value = 0;
+            document.getElementById('grayscale').value = 0;
+            
+            updateAdjustmentLabels();
+            updateFilterButtons();
+        }
+        
+        function renderCanvas() {
+            if (!originalImage) return;
+            
+            const brightness = parseInt(document.getElementById('brightness').value);
+            const contrast = parseInt(document.getElementById('contrast').value);
+            const saturation = parseInt(document.getElementById('saturation').value);
+            const exposure = parseInt(document.getElementById('exposure').value);
+            const blur = parseInt(document.getElementById('blur').value);
+            const hue = parseInt(document.getElementById('hue').value);
+            const grayscale = parseInt(document.getElementById('grayscale').value);
+            
+            let w = originalImage.width;
+            let h = originalImage.height;
+            
+            if (Math.abs(rotation) === 90 || Math.abs(rotation) === 270) {
+                [w, h] = [h, w];
+            }
+            
+            canvas.width = w;
+            canvas.height = h;
+            
+            ctx.save();
+            ctx.translate(w / 2, h / 2);
+            ctx.rotate((rotation * Math.PI) / 180);
+            ctx.scale(flipH ? -1 : 1, flipV ? -1 : 1);
+            
+            const drawW = Math.abs(rotation) === 90 || Math.abs(rotation) === 270 ? h : w;
+            const drawH = Math.abs(rotation) === 90 || Math.abs(rotation) === 270 ? w : h;
+            
+            ctx.drawImage(originalImage, -drawW / 2, -drawH / 2, drawW, drawH);
+            ctx.restore();
+            
+            // Build filter string
+            let filterStr = '';
+            filterStr += `brightness(${100 + brightness + exposure}%) `;
+            filterStr += `contrast(${100 + contrast}%) `;
+            filterStr += `saturate(${100 + saturation}%) `;
+            if (blur > 0) filterStr += `blur(${blur}px) `;
+            filterStr += `hue-rotate(${hue}deg) `;
+            if (grayscale > 0) filterStr += `grayscale(${grayscale}%) `;
+            filterStr += getFilterCSS(currentFilter);
+            
+            // Apply filter by redrawing
+            const tempCanvas = document.createElement('canvas');
+            tempCanvas.width = w;
+            tempCanvas.height = h;
+            const tempCtx = tempCanvas.getContext('2d');
+            tempCtx.filter = filterStr.trim();
+            tempCtx.drawImage(canvas, 0, 0);
+            
+            ctx.clearRect(0, 0, w, h);
+            ctx.drawImage(tempCanvas, 0, 0);
+        }
+        
+        function getFilterCSS(filter) {
+            const filters = {
+                'none': '',
+                'grayscale': 'grayscale(100%) ',
+                'sepia': 'sepia(100%) ',
+                'vintage': 'sepia(40%) contrast(85%) brightness(90%) ',
+                'cool': 'saturate(110%) hue-rotate(180deg) brightness(105%) ',
+                'warm': 'saturate(130%) sepia(20%) brightness(105%) ',
+                'dramatic': 'contrast(140%) saturate(70%) brightness(95%) ',
+                'fade': 'contrast(75%) brightness(115%) saturate(75%) ',
+                'vivid': 'saturate(180%) contrast(115%) brightness(105%) ',
+                'retro': 'sepia(25%) saturate(130%) hue-rotate(15deg) ',
+                'noir': 'grayscale(100%) contrast(140%) brightness(85%) ',
+                'invert': 'invert(100%) ',
+                'cyberpunk': 'saturate(200%) hue-rotate(280deg) contrast(110%) ',
+                'sunset': 'saturate(140%) sepia(30%) hue-rotate(-10deg) brightness(105%) ',
+                'forest': 'saturate(120%) hue-rotate(60deg) brightness(95%) '
+            };
+            return filters[filter] || '';
+        }
+        
+        function updateAdjustments() {
+            updateAdjustmentLabels();
+            renderCanvas();
+        }
+        
+        function updateAdjustmentLabels() {
+            document.getElementById('brightnessVal').textContent = document.getElementById('brightness').value;
+            document.getElementById('contrastVal').textContent = document.getElementById('contrast').value;
+            document.getElementById('saturationVal').textContent = document.getElementById('saturation').value;
+            document.getElementById('exposureVal').textContent = document.getElementById('exposure').value;
+            document.getElementById('blurVal').textContent = document.getElementById('blur').value;
+            document.getElementById('hueVal').textContent = document.getElementById('hue').value + '°';
+            document.getElementById('grayscaleVal').textContent = document.getElementById('grayscale').value + '%';
+        }
+        
+        function applyFilter(filter) {
+            currentFilter = filter;
+            updateFilterButtons();
+            renderCanvas();
+            saveToHistory();
+        }
+        
+        function updateFilterButtons() {
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.filter === currentFilter);
+            });
+        }
+        
+        function rotateImage(deg) {
+            rotation = (rotation + deg + 360) % 360;
+            renderCanvas();
+            saveToHistory();
+            document.getElementById('imageSize').textContent = `${canvas.width} x ${canvas.height}`;
+        }
+        
+        function flipImage(dir) {
+            if (dir === 'h') flipH = !flipH;
+            if (dir === 'v') flipV = !flipV;
+            renderCanvas();
+            saveToHistory();
+        }
+        
+        function autoEnhance() {
+            document.getElementById('brightness').value = 8;
+            document.getElementById('contrast').value = 12;
+            document.getElementById('saturation').value = 15;
+            document.getElementById('exposure').value = 5;
+            updateAdjustments();
+            saveToHistory();
+            showToast('Auto enhancement applied!', 'success');
+        }
+        
+        function resetEditor() {
+            if (!originalImageData) return;
+            
+            const image = new Image();
+            image.onload = () => {
+                originalImage = image;
+                resetEditorState();
+                renderCanvas();
+                saveToHistory();
+                document.getElementById('imageSize').textContent = `${image.width} x ${image.height}`;
+                showToast('Editor reset', 'success');
+            };
+            image.src = originalImageData;
+        }
+        
+        // Crop functionality
+        function toggleCropMode() {
+            isCropMode = !isCropMode;
+            document.getElementById('cropOverlay').classList.toggle('hidden', !isCropMode);
+            document.getElementById('cropControls').classList.toggle('hidden', !isCropMode);
+            document.getElementById('cropBtn').classList.toggle('hero-gradient', isCropMode);
+            
+            if (isCropMode) {
+                initCropHandles();
+            }
+        }
+        
+        function initCropHandles() {
+            const cropBox = document.getElementById('cropBox');
+            let isDragging = false;
+            let startX, startY, startLeft, startTop;
+            
+            cropBox.onmousedown = (e) => {
+                if (e.target === cropBox) {
+                    isDragging = true;
+                    startX = e.clientX;
+                    startY = e.clientY;
+                    startLeft = cropBox.offsetLeft;
+                    startTop = cropBox.offsetTop;
+                    e.preventDefault();
+                }
+            };
+            
+            document.onmousemove = (e) => {
+                if (isDragging) {
+                    const container = document.getElementById('canvasContainer');
+                    const dx = e.clientX - startX;
+                    const dy = e.clientY - startY;
+                    const newLeft = Math.max(0, Math.min(startLeft + dx, container.offsetWidth - cropBox.offsetWidth));
+                    const newTop = Math.max(0, Math.min(startTop + dy, container.offsetHeight - cropBox.offsetHeight));
+                    cropBox.style.left = newLeft + 'px';
+                    cropBox.style.top = newTop + 'px';
+                }
+            };
+            
+            document.onmouseup = () => {
+                isDragging = false;
+            };
+        }
+        
+        function applyCrop() {
+            const cropBox = document.getElementById('cropBox');
+            const container = document.getElementById('canvasContainer');
+            
+            const scaleX = canvas.width / container.offsetWidth;
+            const scaleY = canvas.height / container.offsetHeight;
+            
+            const x = Math.round(cropBox.offsetLeft * scaleX);
+            const y = Math.round(cropBox.offsetTop * scaleY);
+            const w = Math.round(cropBox.offsetWidth * scaleX);
+            const h = Math.round(cropBox.offsetHeight * scaleY);
+            
+            if (w < 10 || h < 10) {
+                showToast('Crop area too small', 'error');
+                return;
+            }
+            
+            const imageData = ctx.getImageData(x, y, w, h);
+            canvas.width = w;
+            canvas.height = h;
+            ctx.putImageData(imageData, 0, 0);
+            
+            // Update original image for further edits
+            const tempImg = new Image();
+            tempImg.onload = () => {
+                originalImage = tempImg;
+                document.getElementById('imageSize').textContent = `${w} x ${h}`;
+            };
+            tempImg.src = canvas.toDataURL();
+            
+            cancelCrop();
+            saveToHistory();
+            showToast('Crop applied!', 'success');
+        }
+        
+        function cancelCrop() {
+            isCropMode = false;
+            document.getElementById('cropOverlay').classList.add('hidden');
+            document.getElementById('cropControls').classList.add('hidden');
+            document.getElementById('cropBtn').classList.remove('hero-gradient');
+            
+            // Reset crop box position
+            const cropBox = document.getElementById('cropBox');
+            cropBox.style.top = '10%';
+            cropBox.style.left = '10%';
+            cropBox.style.width = '80%';
+            cropBox.style.height = '80%';
+        }
+        
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.tab === tab);
+            });
+            document.querySelectorAll('.tab-panel').forEach(panel => {
+                panel.classList.add('hidden');
+            });
+            document.getElementById(tab + 'Panel').classList.remove('hidden');
+        }
+        
+        // History
+        function saveToHistory() {
+            if (!canvas) return;
+            const state = canvas.toDataURL();
+            editorHistory = editorHistory.slice(0, historyIndex + 1);
+            editorHistory.push(state);
+            historyIndex = editorHistory.length - 1;
+            
+            // Limit history to 20 states
+            if (editorHistory.length > 20) {
+                editorHistory.shift();
+                historyIndex--;
+            }
+        }
+        
+        function undo() {
+            if (historyIndex > 0) {
+                historyIndex--;
+                loadHistoryState();
+                showToast('Undo', 'info');
+            }
+        }
+        
+        function redo() {
+            if (historyIndex < editorHistory.length - 1) {
+                historyIndex++;
+                loadHistoryState();
+                showToast('Redo', 'info');
+            }
+        }
+        
+        function loadHistoryState() {
+            const img = new Image();
+            img.onload = () => {
+                canvas.width = img.width;
+                canvas.height = img.height;
+                ctx.drawImage(img, 0, 0);
+                originalImage = img;
+                document.getElementById('imageSize').textContent = `${img.width} x ${img.height}`;
+            };
+            img.src = editorHistory[historyIndex];
+        }
+        
+        // Compare
+        function toggleCompareMode() {
+            if (!originalImageData || !canvas) {
+                showToast('Edit an image first to compare', 'error');
+                return;
+            }
+            
+            document.getElementById('compareBefore').src = originalImageData;
+            document.getElementById('compareAfter').src = canvas.toDataURL();
+            document.getElementById('compareModal').classList.remove('hidden');
+            document.getElementById('compareModal').classList.add('flex');
+            
+            // Reset slider position
+            document.getElementById('compareSlider').style.left = '50%';
+            document.getElementById('compareBeforeWrapper').style.width = '50%';
+        }
+        
+        function closeCompareModal() {
+            document.getElementById('compareModal').classList.add('hidden');
+            document.getElementById('compareModal').classList.remove('flex');
+        }
+        
+        function initCompareSlider() {
+            const slider = document.getElementById('compareSlider');
+            const wrapper = document.getElementById('compareBeforeWrapper');
+            const container = document.querySelector('.compare-container');
+            
+            if (!slider) return;
+            
+            let isDragging = false;
+            
+            const startDrag = () => isDragging = true;
+            const endDrag = () => isDragging = false;
+            
+            const updateSlider = (clientX) => {
+                if (!isDragging || !container) return;
+                const rect = container.getBoundingClientRect();
+                let x = clientX - rect.left;
+                x = Math.max(0, Math.min(x, rect.width));
+                const percent = (x / rect.width) * 100;
+                slider.style.left = percent + '%';
+                wrapper.style.width = percent + '%';
+            };
+            
+            slider.addEventListener('mousedown', startDrag);
+            slider.addEventListener('touchstart', startDrag, { passive: true });
+            document.addEventListener('mouseup', endDrag);
+            document.addEventListener('touchend', endDrag);
+            document.addEventListener('mousemove', (e) => updateSlider(e.clientX));
+            document.addEventListener('touchmove', (e) => updateSlider(e.touches[0].clientX), { passive: true });
+        }
+        
+        // Download
+        function downloadImage(format) {
+            if (!canvas) {
+                showToast('No image to download', 'error');
+                return;
+            }
+            
+            const name = document.getElementById('downloadName').value.trim() || 'pixora-edit';
+            const link = document.createElement('a');
+            
+            if (format === 'jpg') {
+                link.download = name + '.jpg';
+                link.href = canvas.toDataURL('image/jpeg', 0.95);
+            } else {
+                link.download = name + '.png';
+                link.href = canvas.toDataURL('image/png');
+            }
+            
+            link.click();
+            showToast(`Downloaded as ${format.toUpperCase()}!`, 'success');
+        }
+        
+        function saveToGallery() {
+            if (!canvas) {
+                showToast('No image to save', 'error');
+                return;
+            }
+            
+            const name = document.getElementById('downloadName').value.trim() || 'pixora-edit';
+            
+            images.push({
+                id: Date.now() + Math.random(),
+                name: name + '.png',
+                data: canvas.toDataURL('image/png'),
+                album: '',
+                date: new Date().toISOString(),
+                favorite: false
+            });
+            
+            saveImages();
+            renderGallery();
+            updateStats();
+            showToast('Saved to gallery!', 'success');
+        }
+        
+        // ==================== UTILITIES ====================
+        function saveImages() {
+            try {
+                localStorage.setItem('pixora_images', JSON.stringify(images));
+            } catch (e) {
+                showToast('Storage full! Try deleting some images.', 'error');
+                console.error('Storage error:', e);
+            }
+        }
+        
+        function saveAlbums() {
+            localStorage.setItem('pixora_albums', JSON.stringify(albums));
+        }
+        
+        function updateStats() {
+            document.getElementById('statImages').textContent = images.length;
+            document.getElementById('statAlbums').textContent = albums.length;
+        }
+        
+        function formatDate(dateStr) {
+            const date = new Date(dateStr);
+            return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        }
+        
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            
+            const colors = {
+                success: 'bg-green-500',
+                error: 'bg-red-500',
+                info: 'bg-blue-500'
+            };
+            const icons = {
+                success: 'fa-check-circle',
+                error: 'fa-exclamation-circle',
+                info: 'fa-info-circle'
+            };
+            
+            toast.className = `toast ${colors[type] || colors.info} text-white px-5 py-3 rounded-xl shadow-lg flex items-center gap-3 min-w-[250px]`;
+            toast.innerHTML = `<i class="fas ${icons[type] || icons.info}"></i><span>${message}</span>`;
+            
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(100%)';
+                toast.style.transition = 'all 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
